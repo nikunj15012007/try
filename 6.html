@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" x-data="app()" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduRisk — Alerts & Reports</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Alpine -->
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- jsPDF + PapaParse -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+<style>
+body { font-family:'Inter',sans-serif; background:#0F172A; color:white; }
+.card { background:#1E293B; border:1px solid #334155; border-radius:1rem; }
+.sidebar { width:260px; background:#1E293B; }
+.fade-enter { opacity:0; transform:translateY(10px); }
+.fade-enter-active { transition:0.3s; opacity:1; transform:translateY(0); }
+</style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+
+<!-- SIDEBAR -->
+<div class="sidebar p-5 flex flex-col">
+<h1 class="text-2xl text-indigo-400 mb-6">EduRisk</h1>
+<nav class="space-y-2">
+<a class="block p-2 bg-indigo-500/20 rounded">Alerts & Reports</a>
+</nav>
+<div class="mt-auto text-sm">Prof. Ankit Shah</div>
+</div>
+
+<!-- MAIN -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+<!-- TABS -->
+<div class="flex gap-4">
+<button @click="tab='alerts'" :class="tab==='alerts' ? 'bg-indigo-500' : 'bg-[#1E293B]'" class="px-4 py-2 rounded">Alerts</button>
+<button @click="tab='reports'" :class="tab==='reports' ? 'bg-indigo-500' : 'bg-[#1E293B]'" class="px-4 py-2 rounded">Reports</button>
+</div>
+
+<!-- ALERTS TAB -->
+<div x-show="tab==='alerts'" x-transition>
+
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-xl">Alerts Center</h2>
+<button @click="clearAll()" class="bg-red-500 px-3 py-1 rounded">Mark All Read</button>
+</div>
+
+<!-- Filters -->
+<div class="card p-3 flex gap-3 mb-4">
+<select x-model="filterSeverity" class="bg-[#0F172A] border border-[#334155] p-2">
+<option value="">All Severity</option>
+<option>Critical</option>
+<option>Warning</option>
+<option>Info</option>
+</select>
+
+<select x-model="filterSubject" class="bg-[#0F172A] border border-[#334155] p-2">
+<option value="">All Subjects</option>
+<option>DS</option>
+<option>DBMS</option>
+<option>OS</option>
+</select>
+
+<input type="date" x-model="filterDate" class="bg-[#0F172A] border border-[#334155] p-2">
+</div>
+
+<!-- ALERT LIST -->
+<div x-show="filteredAlerts().length>0">
+
+<template x-for="group in ['Critical','Warning','Info']">
+<div>
+<h3 class="mt-4 mb-2"
+:class="group==='Critical'?'text-red-400':group==='Warning'?'text-yellow-400':'text-green-400'">
+<span x-text="group"></span>
+</h3>
+
+<div class="space-y-2">
+<template x-for="a in filteredAlerts().filter(x=>x.severity===group)">
+<div class="card p-3 flex justify-between items-center">
+<div>
+<p><b x-text="a.name"></b></p>
+<p class="text-sm opacity-70" x-text="a.reason"></p>
+<p class="text-xs opacity-50" x-text="a.subject + ' • ' + a.time"></p>
+</div>
+<div class="flex gap-2">
+<button class="text-indigo-400 text-sm">View</button>
+<button class="text-green-400 text-sm">Log</button>
+</div>
+</div>
+</template>
+</div>
+</div>
+</template>
+
+</div>
+
+<!-- EMPTY -->
+<div x-show="filteredAlerts().length===0" class="text-center mt-10 opacity-60">
+<i class="fas fa-inbox text-4xl mb-3"></i>
+<p>No alerts remaining 🎉</p>
+</div>
+
+</div>
+
+<!-- REPORTS TAB -->
+<div x-show="tab==='reports'" x-transition>
+
+<h2 class="text-xl mb-4">Reports & Export</h2>
+
+<!-- FILTER -->
+<div class="card p-4 space-y-3">
+<select x-model="reportType" class="w-full bg-[#0F172A] border p-2">
+<option>Student Report</option>
+<option>Class Report</option>
+<option>Department Report</option>
+<option>Semester Summary</option>
+</select>
+
+<div class="flex gap-3">
+<input placeholder="Class" class="bg-[#0F172A] border p-2">
+<input placeholder="Subject" class="bg-[#0F172A] border p-2">
+<input type="date" class="bg-[#0F172A] border p-2">
+</div>
+</div>
+
+<!-- PREVIEW -->
+<div class="card p-4 mt-4">
+<h3>Report Preview</h3>
+<p class="text-sm mt-2">EduRisk Academic Report — LDCE Ahmedabad</p>
+<table class="w-full text-sm mt-3">
+<tr><th>Name</th><th>Risk</th><th>Attendance</th></tr>
+<tr><td>Riya</td><td>72</td><td>64%</td></tr>
+<tr><td>Arjun</td><td>84</td><td>58%</td></tr>
+</table>
+</div>
+
+<!-- ACTIONS -->
+<div class="mt-4 space-x-3">
+<button @click="downloadPDF()" class="bg-indigo-500 px-4 py-2 rounded">Download PDF</button>
+<button @click="downloadCSV()" class="bg-green-500 px-4 py-2 rounded">Download CSV</button>
+</div>
+
+<!-- HISTORY -->
+<div class="card p-4 mt-4">
+<h3>Report History</h3>
+<table class="w-full text-sm mt-3">
+<tr><th>Type</th><th>Date</th><th></th></tr>
+<tr><td>Student</td><td>Apr 1</td><td><i class="fas fa-download"></i></td></tr>
+<tr><td>Class</td><td>Apr 2</td><td><i class="fas fa-download"></i></td></tr>
+<tr><td>Dept</td><td>Apr 3</td><td><i class="fas fa-download"></i></td></tr>
+<tr><td>Semester</td><td>Apr 4</td><td><i class="fas fa-download"></i></td></tr>
+<tr><td>Student</td><td>Apr 5</td><td><i class="fas fa-download"></i></td></tr>
+</table>
+</div>
+
+</div>
+
+</div>
+
+<script>
+function app(){
+return{
+tab:'alerts',
+
+filterSeverity:'',
+filterSubject:'',
+filterDate:'',
+
+reportType:'Student Report',
+
+alerts:[
+{name:'Riya',severity:'Critical',subject:'DS',time:'Today',reason:'Attendance <60%'},
+{name:'Arjun',severity:'Critical',subject:'DBMS',time:'Today',reason:'Marks dropped'},
+{name:'Kiran',severity:'Critical',subject:'OS',time:'Yesterday',reason:'Missing assignments'},
+
+{name:'Amit',severity:'Warning',subject:'DS',time:'Today',reason:'Low marks'},
+{name:'Neha',severity:'Warning',subject:'DBMS',time:'Yesterday',reason:'Attendance drop'},
+{name:'Raj',severity:'Warning',subject:'OS',time:'2d ago',reason:'Late submissions'},
+{name:'Pooja',severity:'Warning',subject:'DS',time:'Today',reason:'Risk rising'},
+{name:'Dev',severity:'Warning',subject:'DBMS',time:'Today',reason:'Marks unstable'},
+{name:'Sneha',severity:'Warning',subject:'OS',time:'Today',reason:'Missing test'},
+{name:'Vikas',severity:'Warning',subject:'DS',time:'Today',reason:'Low attendance'},
+
+{name:'Mehul',severity:'Info',subject:'DS',time:'Today',reason:'Improved marks'},
+{name:'Tina',severity:'Info',subject:'DBMS',time:'Today',reason:'Attendance improved'},
+{name:'Nikhil',severity:'Info',subject:'OS',time:'Today',reason:'Completed work'},
+{name:'Ravi',severity:'Info',subject:'DS',time:'Today',reason:'Stable'}
+],
+
+filteredAlerts(){
+return this.alerts.filter(a=>{
+return (!this.filterSeverity || a.severity===this.filterSeverity)
+&& (!this.filterSubject || a.subject===this.filterSubject);
+});
+},
+
+clearAll(){ this.alerts=[]; },
+
+downloadPDF(){
+const { jsPDF } = window.jspdf;
+let doc=new jsPDF();
+doc.text("EduRisk Report - LDCE Ahmedabad",20,20);
+doc.text("Generated: "+new Date().toLocaleDateString(),20,30);
+doc.text("Sample Student Data:",20,40);
+doc.text("Riya - Risk 72",20,50);
+doc.text("Arjun - Risk 84",20,60);
+doc.save("report.pdf");
+},
+
+downloadCSV(){
+let data=[
+{name:"Riya",risk:72,attendance:"64%"},
+{name:"Arjun",risk:84,attendance:"58%"}
+];
+let csv=Papa.unparse(data);
+let blob=new Blob([csv]);
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download="report.csv";
+a.click();
+}
+}
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" x-data="app()" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduRisk — Student Profile</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Alpine -->
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<!-- Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Charts -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<!-- jsPDF + PapaParse -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+<style>
+body { font-family:'Inter',sans-serif; background:#0F172A; color:white; }
+.card { background:#1E293B; border:1px solid #334155; border-radius:1rem; }
+.sidebar { width:260px; background:#1E293B; }
+.pulse { animation:pulse 1.5s infinite; }
+@keyframes pulse {0%{opacity:1}50%{opacity:0.5}100%{opacity:1}}
+</style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+
+<!-- SIDEBAR -->
+<div class="sidebar p-5 flex flex-col">
+<h1 class="text-2xl text-indigo-400 mb-6">EduRisk</h1>
+<nav class="space-y-2">
+<a class="block p-2 bg-indigo-500/20 rounded">Dashboard</a>
+<a class="block p-2 hover:bg-[#334155] rounded">Students</a>
+<a class="block p-2 hover:bg-[#334155] rounded">Reports</a>
+</nav>
+<div class="mt-auto text-sm">
+Prof. Ankit Shah
+</div>
+</div>
+
+<!-- MAIN -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+<!-- HEADER -->
+<div class="card p-6 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-16 h-16 bg-indigo-500 rounded-full flex items-center justify-center text-xl">AP</div>
+<div>
+<h2 class="text-xl font-bold">Arjun Patel</h2>
+<p class="text-sm opacity-70">21CE034 • SY CE-B • Sem 4</p>
+</div>
+</div>
+
+<div class="text-red-400 font-bold pulse">HIGH RISK (84)</div>
+</div>
+
+<!-- STATS -->
+<div class="flex gap-4">
+<span class="bg-red-500 px-3 py-1 rounded">Attendance 58%</span>
+<span class="bg-yellow-500 px-3 py-1 rounded">Assignments 42%</span>
+<span class="bg-yellow-500 px-3 py-1 rounded">Marks 47%</span>
+<span class="bg-gray-500 px-3 py-1 rounded">Last Intervention: 12d</span>
+</div>
+
+<!-- RISK HISTORY -->
+<div class="card p-4">
+<h3>Risk Score Trend</h3>
+<div id="riskChart"></div>
+</div>
+
+<!-- SUBJECT -->
+<div class="card p-4">
+<h3>Subject Breakdown</h3>
+<div id="subjectChart"></div>
+</div>
+
+<!-- BEFORE AFTER -->
+<div class="grid md:grid-cols-2 gap-4">
+<div class="card p-4">
+<h4>Before Intervention</h4>
+<p>Risk: 90</p>
+<p>Attendance: 50%</p>
+</div>
+<div class="card p-4">
+<h4>After Intervention</h4>
+<p>Risk: 84</p>
+<p>Attendance: 58%</p>
+</div>
+</div>
+
+<!-- TIMELINE -->
+<div class="card p-4">
+<h3>Intervention History</h3>
+<ul class="space-y-3 mt-3">
+<li class="border-l-4 border-green-500 pl-3">Counselling — Completed</li>
+<li class="border-l-4 border-yellow-500 pl-3">Assignment Extension — Active</li>
+<li class="border-l-4 border-blue-500 pl-3">Remedial — Ongoing</li>
+<li class="border-l-4 border-red-500 pl-3">Parent Meeting — Failed</li>
+<li class="border-l-4 border-yellow-500 pl-3">Peer Mentoring</li>
+<li class="border-l-4 border-green-500 pl-3">Extra Classes</li>
+</ul>
+
+<button @click="open=true" class="mt-4 bg-indigo-500 px-4 py-2 rounded">Add Intervention</button>
+</div>
+
+<!-- ESCALATION -->
+<div class="card p-4 border-l-4 border-yellow-500">
+⚠️ Consider escalating to Academic Coordinator
+<button @click="confirmEscalate()" class="ml-4 bg-yellow-500 px-3 py-1 rounded">Escalate Now</button>
+</div>
+
+<!-- DOWNLOAD -->
+<div class="card p-4 space-x-3">
+<button @click="downloadPDF()" class="bg-indigo-500 px-4 py-2 rounded">Download PDF</button>
+<button @click="downloadCSV()" class="bg-green-500 px-4 py-2 rounded">Download CSV</button>
+</div>
+
+</div>
+
+<!-- SLIDE PANEL -->
+<div x-show="open" class="fixed inset-0 bg-black/60 flex justify-end">
+<div class="w-96 bg-[#1E293B] p-6">
+<h3>Add Intervention</h3>
+<select class="w-full p-2 mt-2 bg-[#0F172A] border">
+<option>Counselling</option>
+<option>Remedial</option>
+</select>
+<textarea class="w-full mt-2 p-2 bg-[#0F172A] border" placeholder="Remarks"></textarea>
+<input type="date" class="w-full mt-2 p-2 bg-[#0F172A] border">
+<label class="block mt-2"><input type="checkbox"> Escalate</label>
+<button @click="open=false" class="mt-3 bg-indigo-500 px-4 py-2 rounded">Submit</button>
+</div>
+</div>
+
+<script>
+function app(){
+return{
+open:false,
+
+confirmEscalate(){
+if(confirm("Escalate to Coordinator?")){
+alert("Escalated successfully");
+}
+},
+
+downloadPDF(){
+const { jsPDF } = window.jspdf;
+let doc=new jsPDF();
+doc.text("Student Report - Arjun Patel",20,20);
+doc.save("student.pdf");
+},
+
+downloadCSV(){
+let data=[{name:"Arjun",risk:84}];
+let csv=Papa.unparse(data);
+let blob=new Blob([csv]);
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download="student.csv";
+a.click();
+}
+}
+}
+
+// Charts
+document.addEventListener("DOMContentLoaded",()=>{
+
+new ApexCharts(document.querySelector("#riskChart"),{
+chart:{type:'area'},
+series:[{data:[45,50,60,70,75,80,82,84]}],
+xaxis:{categories:['W1','W2','W3','W4','W5','W6','W7','W8']}
+}).render();
+
+new ApexCharts(document.querySelector("#subjectChart"),{
+chart:{type:'bar'},
+series:[
+{name:'Attendance',data:[60,55,50,65,58]},
+{name:'Marks',data:[50,45,40,55,47]}
+],
+xaxis:{categories:['DS','DBMS','OS','Maths','Python']}
+}).render();
+
+});
+</script>
+
+</body>
+</html>

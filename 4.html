@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" x-data="app()" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduRisk — Academic Coordinator Dashboard</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Alpine -->
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- ApexCharts -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<!-- jsPDF & PapaParse -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+
+<style>
+body { font-family:'Inter',sans-serif; background:#0F172A; color:white; }
+.card { background:#1E293B; border:1px solid #334155; border-radius:1rem; }
+.sidebar { width:260px; background:#1E293B; }
+</style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+
+<!-- SIDEBAR -->
+<div class="sidebar p-5 flex flex-col">
+<h1 class="text-2xl font-bold text-indigo-400 mb-8">EduRisk</h1>
+
+<nav class="space-y-3">
+<a class="block bg-indigo-500/20 p-2 rounded">Dashboard</a>
+<a class="block p-2 hover:bg-[#334155] rounded">Departments</a>
+<a class="block p-2 hover:bg-[#334155] rounded">Reports</a>
+<a class="block p-2 hover:bg-[#334155] rounded">Settings</a>
+</nav>
+
+<div class="mt-auto">
+<p>Dr. Priya Patel</p>
+<p class="text-xs opacity-70">Computer Engineering • LDCE</p>
+</div>
+</div>
+
+<!-- MAIN -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+<!-- KPIs -->
+<div class="grid grid-cols-3 md:grid-cols-6 gap-4">
+<div class="card p-4">Students<br><b>1247</b></div>
+<div class="card p-4">High Risk<br><b>89</b><span class="text-red-400"> (7.1%)</span></div>
+<div class="card p-4">Interventions<br><b>312</b></div>
+<div class="card p-4">Improvement<br><b class="text-green-400">+23%</b></div>
+<div class="card p-4">Mentors<br><b>18</b></div>
+<div class="card p-4">Departments<br><b>6</b></div>
+</div>
+
+<!-- HEATMAP -->
+<div class="card p-4">
+<h3 class="mb-4">Department Risk Heatmap</h3>
+<div id="heatmap"></div>
+</div>
+
+<!-- CHARTS -->
+<div class="grid md:grid-cols-2 gap-4">
+<div class="card p-4"><div id="barChart"></div></div>
+<div class="card p-4"><div id="lineChart"></div></div>
+</div>
+
+<!-- TABLE -->
+<div class="card p-4">
+<h3>Intervention Effectiveness</h3>
+<table class="w-full text-sm mt-3">
+<tr><th>Dept</th><th>Total</th><th>Success</th><th>Improvement</th><th>Type</th></tr>
+<tr><td>CE</td><td>80</td><td>78%</td><td>+25%</td><td>Counselling</td></tr>
+<tr><td>IT</td><td>65</td><td>75%</td><td>+22%</td><td>Remedial</td></tr>
+<tr><td>EC</td><td>50</td><td>70%</td><td>+20%</td><td>Mentoring</td></tr>
+<tr><td>ME</td><td>40</td><td>68%</td><td>+18%</td><td>Assignments</td></tr>
+<tr><td>Civil</td><td>35</td><td>72%</td><td>+19%</td><td>Counselling</td></tr>
+<tr><td>Chemical</td><td>30</td><td>74%</td><td>+21%</td><td>Remedial</td></tr>
+</table>
+</div>
+
+<!-- TOP STUDENTS -->
+<div class="grid md:grid-cols-5 gap-4">
+<template x-for="s in topStudents">
+<div class="card p-3 text-sm">
+<p x-text="s.name"></p>
+<p class="text-xs opacity-70" x-text="s.dept"></p>
+<p class="text-red-400" x-text="'Risk: '+s.risk"></p>
+<button class="text-indigo-400 text-xs mt-2">Contact Mentor</button>
+</div>
+</template>
+</div>
+
+<!-- EXPORT -->
+<div class="card p-4 space-x-3">
+<button @click="downloadPDF()" class="bg-indigo-500 px-4 py-2 rounded">Generate Report</button>
+<button @click="exportCSV()" class="bg-green-500 px-4 py-2 rounded">Export CSV</button>
+<button class="bg-yellow-500 px-4 py-2 rounded">Schedule Report</button>
+</div>
+
+</div>
+
+<script>
+function app(){
+return{
+topStudents:[
+{name:'Riya',dept:'CE',risk:90},
+{name:'Amit',dept:'IT',risk:88},
+{name:'John',dept:'EC',risk:85},
+{name:'Mehul',dept:'ME',risk:82},
+{name:'Kiran',dept:'Civil',risk:80}
+],
+
+downloadPDF(){
+const { jsPDF } = window.jspdf;
+let doc=new jsPDF();
+doc.text("EduRisk Department Report",20,20);
+doc.save("report.pdf");
+},
+
+exportCSV(){
+let csv=Papa.unparse(this.topStudents);
+let blob=new Blob([csv]);
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download="students.csv";
+a.click();
+}
+}
+}
+
+// Charts
+document.addEventListener("DOMContentLoaded",()=>{
+
+new ApexCharts(document.querySelector("#heatmap"),{
+chart:{type:'heatmap',height:300},
+series:[
+{name:'CE',data:[30,40,45,50,60,70,80,75,65,60,55,50].map(v=>({x:'',y:v}))},
+{name:'IT',data:[20,30,40,45,50,60,70,65,60,55,50,45].map(v=>({x:'',y:v}))}
+]
+}).render();
+
+new ApexCharts(document.querySelector("#barChart"),{
+chart:{type:'bar'},
+series:[{data:[89,67,45,38,29,21]}],
+xaxis:{categories:['CE','IT','EC','ME','Civil','Chemical']}
+}).render();
+
+new ApexCharts(document.querySelector("#lineChart"),{
+chart:{type:'line'},
+series:[{data:[70,72,68,65,67,66,64,62,60,58,57,55]}],
+xaxis:{categories:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12']}
+}).render();
+
+});
+</script>
+
+</body>
+</html>

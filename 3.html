@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" x-data="app()" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduRisk — Student Dashboard</title>
+
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Alpine -->
+<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Charts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<style>
+body { font-family: 'Inter', sans-serif; background:#0F172A; color:white; }
+.card { background:#1E293B; border:1px solid #334155; border-radius:1rem; }
+.sidebar { width:260px; background:#1E293B; }
+</style>
+</head>
+
+<body class="flex h-screen overflow-hidden">
+
+<!-- SIDEBAR -->
+<div class="sidebar flex flex-col p-5">
+    <h1 class="text-2xl font-bold text-indigo-400 mb-8">EduRisk</h1>
+
+    <nav class="space-y-3">
+        <a class="block bg-indigo-500/20 p-2 rounded">My Dashboard</a>
+        <a class="block p-2 hover:bg-[#334155] rounded">My Risk Report</a>
+        <a class="block p-2 hover:bg-[#334155] rounded">My Interventions</a>
+        <a class="block p-2 hover:bg-[#334155] rounded">Improvement Tips</a>
+        <a class="block p-2 hover:bg-[#334155] rounded">Notifications</a>
+    </nav>
+
+    <div class="mt-auto">
+        <p class="text-sm">Riya Mehta</p>
+        <p class="text-xs opacity-70">21CE045 • SY CE-B</p>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+<!-- HERO -->
+<div class="card p-6 text-center">
+    <h2 class="text-xl mb-2">Your Risk Score</h2>
+    <canvas id="gauge" height="150"></canvas>
+    <p class="mt-3 text-yellow-400">Your academic performance needs attention</p>
+
+    <div class="flex justify-center gap-4 mt-4">
+        <span class="bg-red-500 px-3 py-1 rounded">Attendance 64%</span>
+        <span class="bg-yellow-500 px-3 py-1 rounded">Assignments 58%</span>
+        <span class="bg-yellow-500 px-3 py-1 rounded">Marks 51%</span>
+    </div>
+</div>
+
+<!-- WHY AT RISK -->
+<div class="grid md:grid-cols-3 gap-4">
+<div class="card p-4 border-l-4 border-red-500">
+<h3>Low Attendance</h3>
+<p>You missed 14 classes. Need 75%.</p>
+<p class="text-sm mt-2 text-green-400">Tip: Attend all upcoming lectures</p>
+</div>
+
+<div class="card p-4 border-l-4 border-yellow-500">
+<h3>Missing Assignments</h3>
+<p>4 assignments pending</p>
+<p class="text-sm mt-2 text-green-400">Tip: Submit DBMS & OS work</p>
+</div>
+
+<div class="card p-4 border-l-4 border-yellow-500">
+<h3>Declining Marks</h3>
+<p>Unit 2 dropped by 18 marks</p>
+<p class="text-sm mt-2 text-green-400">Tip: Revise weak topics</p>
+</div>
+</div>
+
+<!-- AI SUGGESTIONS -->
+<div class="grid md:grid-cols-3 gap-4">
+<div class="card p-4 border border-blue-500">
+📅 Attend next 12 classes
+</div>
+<div class="card p-4 border border-blue-500">
+📝 Submit DBMS assignment by Friday
+</div>
+<div class="card p-4 border border-blue-500">
+📚 Join remedial class Thursday
+</div>
+</div>
+
+<!-- CHARTS -->
+<div class="grid md:grid-cols-2 gap-4">
+<div class="card p-4">
+<div id="attendanceChart"></div>
+</div>
+<div class="card p-4">
+<div id="marksChart"></div>
+</div>
+</div>
+
+<!-- INTERVENTIONS -->
+<div class="card p-4">
+<h3>Intervention History</h3>
+<ul class="space-y-3 mt-3">
+<li class="border-l-4 border-green-500 pl-3">Mar 15 — Counselling — Completed</li>
+<li class="border-l-4 border-yellow-500 pl-3">Mar 20 — Assignment Extension — Active</li>
+<li class="border-l-4 border-blue-500 pl-3">Mar 28 — Remedial Batch — Ongoing</li>
+</ul>
+</div>
+
+<!-- PROGRESS -->
+<div class="card p-4 text-center">
+<h3>Progress</h3>
+<p class="text-red-400">85 → <span class="text-yellow-400">72</span></p>
+<p class="text-green-400 mt-2">You're improving! Keep it up 💪</p>
+</div>
+
+</div>
+
+<script>
+// Gauge
+new Chart(document.getElementById("gauge"), {
+type: 'doughnut',
+data: {
+datasets: [{
+data: [72, 28],
+backgroundColor: ['#F59E0B','#1E293B']
+}]
+},
+options:{
+cutout:'70%',
+plugins:{legend:{display:false}}
+}
+});
+
+// Charts
+new ApexCharts(document.querySelector("#attendanceChart"),{
+chart:{type:'area'},
+series:[{data:[80,75,70,65,60,62,64,66]}],
+xaxis:{categories:['W1','W2','W3','W4','W5','W6','W7','W8']}
+}).render();
+
+new ApexCharts(document.querySelector("#marksChart"),{
+chart:{type:'bar'},
+series:[{data:[55,50,48,60,58]}],
+xaxis:{categories:['DS','DBMS','OS','Maths','Python']}
+}).render();
+</script>
+
+</body>
+</html>
